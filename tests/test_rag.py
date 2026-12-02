@@ -62,6 +62,16 @@ def test_answer_retries_once(monkeypatch):
     assert chain.calls == 2
 
 
+def test_answer_invoke_error_raises_upstream(monkeypatch):
+    class FailingChain:
+        def invoke(self, query):
+            raise ConnectionError("groq timeout")
+
+    monkeypatch.setattr("rag.service.get_rag_chain", lambda: FailingChain())
+    with pytest.raises(UpstreamError):
+        answer("Apa itu diabetes?")
+
+
 def test_import_config_without_api_key(tmp_path):
     import os
     import subprocess

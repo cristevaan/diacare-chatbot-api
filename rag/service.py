@@ -18,7 +18,10 @@ def answer(query):
     except Exception as e:
         raise RAGUnavailableError("gagal menyiapkan chain") from e
     for _ in range(2):
-        result = chain.invoke(query)
+        try:
+            result = chain.invoke(query)
+        except Exception as e:
+            raise UpstreamError("panggilan ke model gagal") from e
         if isinstance(result, str) and result.strip():
             return result
     raise UpstreamError("jawaban kosong dari model")
