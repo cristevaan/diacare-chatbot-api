@@ -1,7 +1,6 @@
 from datetime import datetime
 
-from rag.config import RETRIEVE_K
-from rag.pipeline import get_rag_chain, get_vectorstore
+from rag.pipeline import get_rag_chain
 
 
 class RAGUnavailableError(Exception):
@@ -25,10 +24,6 @@ def answer(query):
         if isinstance(result, str) and result.strip():
             return result
     raise UpstreamError("jawaban kosong dari model")
-
-
-def retrieve(query):
-    return get_vectorstore().similarity_search_with_score(query, k=RETRIEVE_K)
 
 
 def request_chatbot(query):
