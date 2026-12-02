@@ -2,7 +2,7 @@ import pytest
 
 from rag.config import RETRIEVE_K
 from rag.pipeline import get_vectorstore
-from rag.service import UpstreamError, answer, retrieve
+from rag.service import UpstreamError, answer
 
 QUESTIONS = [
     "Apa yang kamu tahu?",
@@ -17,7 +17,7 @@ def vectorstore():
 
 
 def test_retrieve(vectorstore):
-    results = retrieve(QUESTIONS[1])
+    results = vectorstore.similarity_search_with_score(QUESTIONS[1], k=RETRIEVE_K)
     assert 0 < len(results) <= RETRIEVE_K
     for doc, score in results:
         assert isinstance(doc.page_content, str)
@@ -60,6 +60,16 @@ def test_answer_retries_once(monkeypatch):
     monkeypatch.setattr("rag.service.get_rag_chain", lambda: chain)
     assert answer("Apa itu diabetes?") == "jawaban"
     assert chain.calls == 2
+
+
+def test_answer_invoke_error_raises_upstream(monkeypatch):
+    class FailingChain:
+        def invoke(self, query):
+            raise ConnectionError("groq timeout")
+
+    monkeypatch.setattr("rag.service.get_rag_chain", lambda: FailingChain())
+    with pytest.raises(UpstreamError):
+        answer("Apa itu diabetes?")
 
 
 def test_import_config_without_api_key(tmp_path):
