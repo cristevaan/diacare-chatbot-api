@@ -1,3 +1,4 @@
+import glob
 import os
 
 from langchain_community.document_loaders import PyPDFLoader
@@ -22,17 +23,16 @@ def save_docs_to_file(docs, out_path="./docs/loaded/loaded_docs.txt"):
     print(f"Saved {len(docs)} documents to {out_path}")
 
 
-PDF_PATHS = (
-    "./docs/Pedoman_Nasional_Pelayanan_Kedokteran_(PNPK)_Tata_Laksana_Diabetes_Melitus_Tipe_2_Dewasa.pdf",
-    "./docs/Pedoman_Nasional_Pelayanan_Klinis_(PNPK)_Tatalaksana_Diabetes_Melitus_Tipe_2_Dewasa.pdf",
-    "./docs/Pedoman-Pengelolaan-dan-Pencegahan-DMT2-Ebook.pdf",
-)
+DOCS_DIR = "./docs"
 
 
 def load_all_docs():
     print("Loading PDF documents...")
+    pdf_paths = sorted(glob.glob(os.path.join(DOCS_DIR, "*.pdf")))
+    if not pdf_paths:
+        raise FileNotFoundError(f"No PDF files found in {DOCS_DIR}")
     docs = []
-    for path in PDF_PATHS:
+    for path in pdf_paths:
         docs.extend(load_pdf_PyPDFLoader(path))
     print(f"Loaded {len(docs)} documents from PDF files.")
     save_docs_to_file(docs)

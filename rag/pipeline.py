@@ -1,4 +1,5 @@
 import os
+import shutil
 
 from rag.config import CHROMA_DIR, CHUNK_OVERLAP, CHUNK_SIZE, EMBEDDING_MODEL, PROMPT_TEMPLATE, RETRIEVE_K, get_llm
 from langchain_core.runnables import RunnablePassthrough
@@ -56,5 +57,6 @@ def get_rag_chain():
 
 
 if __name__ == "__main__":
+    shutil.rmtree(CHROMA_DIR, ignore_errors=True)
     build_index()
     print(f"Index rebuilt at {CHROMA_DIR}")
